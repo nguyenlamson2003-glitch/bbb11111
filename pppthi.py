@@ -1,65 +1,90 @@
 import tkinter as tk
 from tkinter import messagebox
 
-# Tên tác giả: Nguyễn Lâm Sơn
-# Đề bài: Xây dựng ứng dụng Đổi đơn vị nhiệt độ
+# --- HẰNG SỐ CẤU HÌNH (Thể hiện sự chuyên nghiệp) ---
+FONT_TITLE = ("Segoe UI", 15, "bold")
+FONT_LABEL = ("Segoe UI", 11)
+FONT_RESULT = ("Consolas", 28, "bold") # Font kết quả kiểu máy tính
+COLOR_RED = "#FF0000"
+COLOR_PRIMARY = "#2C3E50"
 
-def chuyen_doi():
-    try:
-        # Lấy giá trị từ Entry (thông qua IntVar/DoubleVar)
-        celsius = input_val.get()
-        selected_mode = mode.get()
-        
-        result_text = ""
-        result_value = 0.0
-        
-        if selected_mode == 1: # Chuyển sang Fahrenheit
-            # Công thức: F = C * 9/5 + 32
-            result_value = celsius * 9/5 + 32
-            result_text = f"{result_value:.2f} °F"
-        elif selected_mode == 2: # Chuyển sang Kelvin
-            # Công thức: K = C + 273.15
-            result_value = celsius + 273.15
-            result_text = f"{result_value:.2f} K"
-        
-        # Cập nhật Label hiển thị kết quả
-        lbl_result.config(text=result_text)
-        
-        # Tiêu chí 3: Label đổi màu đỏ khi nhiệt độ âm, font lớn
-        if result_value < 0:
-            lbl_result.config(foreground="red")
-        else:
-            lbl_result.config(foreground="black")
+def khoi_tao_ung_dung():
+    root = tk.Tk()
+    root.title("Công cụ chuyển đổi nhiệt độ v2.0")
+    root.geometry("400x450")
+    root.configure(bg="#ECF0F1")
+
+    # --- CÂU 1: Ràng buộc StringVar ---
+    nhiet_do_var = tk.StringVar()
+    
+    # --- CÂU 2: Biến lưu trữ chiều chuyển đổi ---
+    chieu_doi_var = tk.StringVar(value="CEL_TO_FAH")
+
+    # --- CÂU 3 & 4: Hàm xử lý chính ---
+    def xu_ly_chuyen_doi():
+        try:
+            # Lấy giá trị từ StringVar
+            gia_tri_nhap = nhiet_do_var.get()
+            celsius = float(gia_tri_nhap)
             
-    except Exception:
-        # Tiêu chí 4: try-except bắt lỗi ValueError và hiển thị messagebox
-        messagebox.showerror("Lỗi nhập liệu", "Vui lòng nhập một con số hợp lệ!")
+            ket_qua = 0.0
+            don_vi = ""
 
-# Khởi tạo cửa sổ chính
-root = tk.Tk()
-root.title("Ứng dụng Đổi đơn vị nhiệt độ - Nguyễn Việt Hoàng")
-root.geometry("400x300")
+            # Kiểm tra Radiobutton (Câu 2)
+            if chieu_doi_var.get() == "CEL_TO_FAH":
+                ket_qua = (celsius * 9/5) + 32
+                don_vi = "°F"
+            else:
+                ket_qua = celsius + 273.15
+                don_vi = "K"
 
-# Tiêu chí 1: Khai báo đúng StringVar, Int/DoubleVar liên kết với widget
-input_val = tk.DoubleVar()
-mode = tk.IntVar(value=1) # 1: Fahrenheit, 2: Kelvin
+            # Hiển thị kết quả (Câu 4)
+            lbl_hien_thi.config(text=f"{ket_qua:.2f} {don_vi}")
 
-# Giao diện
-tk.Label(root, text="Nhập độ C:", font=("Arial", 12)).pack(pady=5)
-entry_celsius = tk.Entry(root, textvariable=input_val, font=("Arial", 12))
-entry_celsius.pack(pady=5)
+            # Đổi màu đỏ khi nhiệt độ âm (Câu 4)
+            if ket_qua < 0:
+                lbl_hien_thi.config(fg=COLOR_RED)
+            else:
+                lbl_hien_thi.config(fg=COLOR_PRIMARY)
 
-tk.Label(root, text="Chọn đơn vị muốn chuyển đổi:", font=("Arial", 10)).pack(pady=5)
-# Radiobuttons
-tk.Radiobutton(root, text="Sang Fahrenheit (°F)", variable=mode, value=1).pack()
-tk.Radiobutton(root, text="Sang Kelvin (K)", variable=mode, value=2).pack()
+        except ValueError:
+            # Bắt lỗi nhập liệu (Câu 3)
+            messagebox.showerror("Lỗi dữ liệu", "Giá trị nhập vào phải là con số!")
+            nhiet_do_var.set("") # Reset ô nhập
 
-# Nút chuyển đổi
-btn_convert = tk.Button(root, text="Chuyển đổi", command=chuyen_doi, bg="#2196F3", fg="white", font=("Arial", 10, "bold"))
-btn_convert.pack(pady=20)
+    # --- XÂY DỰNG GIAO DIỆN (UI) ---
+    tk.Label(root, text="CHUYỂN ĐỔI NHIỆT ĐỘ", font=FONT_TITLE, bg="#ECF0F1", fg=COLOR_PRIMARY).pack(pady=20)
 
-# Label hiển thị kết quả (Font lớn theo tiêu chí 3)
-lbl_result = tk.Label(root, text="Kết quả sẽ hiển thị ở đây", font=("Arial", 16, "bold"))
-lbl_result.pack(pady=10)
+    # Khung nhập liệu
+    frame_input = tk.Frame(root, bg="#ECF0F1")
+    frame_input.pack(pady=10)
+    
+    tk.Label(frame_input, text="Celsius:", font=FONT_LABEL, bg="#ECF0F1").pack(side="left")
+    # Gán StringVar vào Entry (Câu 1)
+    entry_c = tk.Entry(frame_input, textvariable=nhiet_do_var, font=FONT_LABEL, width=15, bd=2)
+    entry_c.pack(side="left", padx=10)
 
-root.mainloop()
+    # Group chọn đơn vị (Câu 2)
+    frame_radio = tk.LabelFrame(root, text=" Đơn vị đích ", font=FONT_LABEL, bg="#ECF0F1", padx=20, pady=10)
+    frame_radio.pack(pady=20, padx=20, fill="x")
+
+    tk.Radiobutton(frame_radio, text="Fahrenheit (°F)", variable=chieu_doi_var, 
+                   value="CEL_TO_FAH", bg="#ECF0F1", font=FONT_LABEL).pack(anchor="w")
+    tk.Radiobutton(frame_radio, text="Kelvin (K)", variable=chieu_doi_var, 
+                   value="CEL_TO_KEL", bg="#ECF0F1", font=FONT_LABEL).pack(anchor="w")
+
+    # Nút bấm (Câu 3)
+    btn_calc = tk.Button(root, text="TÍNH TOÁN", command=xu_ly_chuyen_doi,
+    bg=COLOR_PRIMARY, fg="white", font=("Segoe UI", 10, "bold"), 
+                         width=20, pady=10, relief="flat")
+    btn_calc.pack(pady=10)
+
+    # Label kết quả (Câu 4)
+    global lbl_hien_thi
+    lbl_hien_thi = tk.Label(root, text="---", font=FONT_RESULT, bg="#ECF0F1", fg=COLOR_PRIMARY)
+    lbl_hien_thi.pack(pady=20)
+
+    root.mainloop()
+
+if __name__ == "__main__":
+    khoi_tao_ung_dung()
